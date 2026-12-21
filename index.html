@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Neon Coast • Nightshift</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080921;color:white;font: bold 14px Arial,Helvetica,sans-serif;overflow:hidden;user-select:none}
+canvas{display:block}#world,.screen{position:absolute;inset:0;width:100%;height:100%}
+#intro{background:linear-gradient(90deg,#03051ad9,transparent 58%),linear-gradient(0deg,#020419ed,transparent 23%);pointer-events:none}
+header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center}
+header{top:5.5%;gap:13px;letter-spacing:2px;font-size:17px;font-weight:1000;font-style:italic}
+.logo{width:43px;height:21px;background:repeating-linear-gradient(90deg,#d0ff29 0 10px,transparent 10px 15px);transform:skew(-28deg)}
+button{color:inherit;background:#07091c80;border:1px solid #ffffff44;cursor:pointer;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+#sound{position:absolute;right:5%;top:4%;border-radius:50%;width:46px;height:46px;z-index:4}
+#sound:hover{background:#ffffff30}
+#sound.off .wave{display:none}#sound:not(.off) .mute{display:none}
+main{position:absolute;left:5.6%;top:48%;transform:translateY(-50%)}
+.small,footer{font-size:11px;letter-spacing:2.1px;font-weight:800}
+.tag{display:flex;align-items:center;gap:14px;color:#ff69ae;margin-bottom:3.4vh;text-shadow:0 1px 6px #230421}
+.tag:before{content:"";width:44px;height:3px;background:#ff469c}
+h1{margin:0 0 5vh -.035em;font-family:Arial,Helvetica,sans-serif;font-weight:1000;letter-spacing:-.065em;line-height:.84;font-size:min(10vw,16vh);transform:skew(-12deg) scaleX(1.06);transform-origin:left bottom;-webkit-text-stroke:.034em}
+em{color:#cfff27;font-style:normal}
+#go{background:#ceff26;color:#07091c;gap:3.6vw;font:bold italic clamp(15px,1.25vw,22px) Arial;letter-spacing:.6px;padding:0 2vw;height:clamp(52px,7.5vh,76px);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);padding-inline:max(30px,2.6vw);transition:.2s}
+#go:hover{background:white;transform:translateX(6px)}
+footer{bottom:5%;gap:2.8vw;letter-spacing:1px;font-size:10px;color:#dddfee}
+footer div{display:flex;align-items:center;gap:4px}kbd{border:1px solid #ffffff70;border-radius:4px;padding:6px 8px;color:white;background:#14142e99;font:bold 12px Arial}kbd:last-of-type{margin-right:6px}
+#hud{pointer-events:none;text-shadow:0 2px 5px #000}
+#times,#meter,#score,#map{position:absolute}
+#times{top:5%;left:4%;background:#070921aa;border-left:4px solid #cdff28;padding:15px 24px;line-height:1.8}
+#time{font:bold italic 30px monospace}
+#score{left:50%;top:6%;transform:translateX(-50%);text-align:center;font-size:28px;font-style:italic}
+#meter{bottom:6%;right:5%;text-align:right;font-style:italic}
+#speed{font-size:clamp(56px,7vw,120px);letter-spacing:-5px}
+#gear{background:#ceff26;color:#060819;font-size:26px;padding:4px 12px;text-shadow:none}
+#bar{background:#ffffff45;height:9px;transform:skew(-20deg);margin:8px 0;width:22vw;mask:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}
+#rpm{height:100%;background:#ceff26}
+#map{bottom:4%;left:3%;width:min(23vw,245px)}
+#count{position:absolute;top:32%;width:100%;font:bold italic 12vh Arial;text-align:center;color:#ceff26}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:1/1){main{top:30%}h1{font-size:15vw}footer{flex-wrap:wrap}#score{top:20%}}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<section class="screen" id="intro">
+<header><i class="logo"></i>NIGHTSHIFT</header>
+<main><div class="small tag">GECE YARIŞI &nbsp; / &nbsp; 01</div>
+<h1>NEON<br><em>COAST</em></h1>
+<button id="go">YARIŞA BAŞLA <svg width="32" height="22" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M0 11h29m-10-9 10 9-10 9"/></svg></button></main>
+<footer><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> SÜRÜŞ</div><div><kbd>SPACE</kbd> EL FRENİ</div><div><kbd>C</kbd> KAMERA</div><div><kbd>R</kbd> PİSTE DÖN</div></footer>
+</section>
+<section class="screen" id="hud" hidden>
+<div id="times" class="small"><em id="lap"></em><div id="time"></div>EN İYİ &nbsp;<span id="best"></span><br><span id="check"></span></div>
+<div id="score"><div class="small">DRİFT PUANI</div><em id="points"></em><div id="combo" class="small"></div></div>
+<div id="meter"><span id="gear"></span> &nbsp; <b id="speed">0</b><div id="bar"><div id="rpm"></div></div><span class="small">KM/SA</span></div>
+<canvas id="map" width="420" height="380"></canvas><div id="count"></div>
+</section>
+<button id="sound" aria-label="Sesi aç veya kapat"><svg width="23" height="23" viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.8"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="white"/><path class="wave" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module" src="./game.js"></script>
+</body></html>
